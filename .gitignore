@@ -136,6 +136,8 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -200,6 +202,19 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# FinAlly runtime and test artifacts
+db/*
+!db/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+test/node_modules/
+test/test-results/
+test/playwright-report/
 
 # Marimo
 marimo/_static/

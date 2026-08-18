@@ -62,11 +62,17 @@ class PriceCache:
         now = now if now is not None else time.time()
         entry = self.ensure_tracked(ticker)
 
-        entry.prev_price = entry.price if entry.price is not None else price
-        entry.price = price
-        entry.status = TickerStatus.OK
-        entry.updated_at = now
-        entry.history.append(PricePoint(t=now, price=price))
+        changed = entry.price != price or entry.status is not TickerStatus.OK
+        if changed:
+            entry.prev_price = entry.price if entry.price is not None else price
+            entry.price = price
+            entry.status = TickerStatus.OK
+            entry.updated_at = now
+            entry.history.append(PricePoint(t=now, price=price))
+        else:
+            # Preserve the no-event/no-history invariant while making a later
+            # reconnect snapshot accurately describe the latest tick as flat.
+            entry.prev_price = price
 
         if reference_price is not None:
             entry.reference_price = reference_price

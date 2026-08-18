@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 DEFAULT_MASSIVE_POLL_INTERVAL_SECONDS = 15.0
 
@@ -17,9 +18,13 @@ DEFAULT_MASSIVE_POLL_INTERVAL_SECONDS = 15.0
 class Settings:
     massive_api_key: str = ""
     massive_poll_interval_seconds: float = DEFAULT_MASSIVE_POLL_INTERVAL_SECONDS
+    db_path: str = ""
+    openrouter_api_key: str = ""
+    llm_mock: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
+        root = Path(__file__).resolve().parents[2]
         return cls(
             massive_api_key=os.environ.get("MASSIVE_API_KEY", "").strip(),
             massive_poll_interval_seconds=float(
@@ -28,6 +33,9 @@ class Settings:
                     str(DEFAULT_MASSIVE_POLL_INTERVAL_SECONDS),
                 )
             ),
+            db_path=os.environ.get("FINALLY_DB_PATH", str(root / "db" / "finally.db")),
+            openrouter_api_key=os.environ.get("OPENROUTER_API_KEY", "").strip(),
+            llm_mock=os.environ.get("LLM_MOCK", "false").lower() == "true",
         )
 
     @property

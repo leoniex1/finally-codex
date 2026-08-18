@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      OPENROUTER_API_KEY: ""
+      MASSIVE_API_KEY: ""
+      LLM_MOCK: "true"
+      FINALLY_DB_PATH: /app/db/finally.db
+    volumes:
+      - finally-test-data:/app/db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+
+  playwright:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      BASE_URL: http://app:8000
+      CI: "true"
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./test-results:/tests/test-results
+      - ./playwright-report:/tests/playwright-report
+
+volumes:
+  finally-test-data:

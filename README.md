@@ -62,6 +62,15 @@ test/       Playwright E2E tests
 - `frontend/` — component tests with React Testing Library
 - `test/` — Playwright E2E against the real container, run with `LLM_MOCK=true`
 
+Run the containerized E2E suite (including a fresh, isolated database) with:
+
+```bash
+docker compose -f test/docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from playwright
+docker compose -f test/docker-compose.test.yml down -v
+```
+
+For local browser debugging, start the app and run `cd test && npm install && npm test`.
+
 ## License
 
 See [LICENSE](LICENSE).

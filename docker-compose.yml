@@ -1,0 +1,26 @@
+services:
+  finally:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: finally:latest
+    container_name: finally
+    env_file:
+      - .env
+    environment:
+      FINALLY_DB_PATH: /app/db/finally.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - finally-data:/app/db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  finally-data:
+    name: finally-data
